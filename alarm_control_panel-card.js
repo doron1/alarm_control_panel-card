@@ -335,9 +335,16 @@ class AlarmControlPanelCard extends HTMLElement {
     if (this._config.labels && this._config.labels[label])
       return this._config.labels[label];
 
-    const lang = this.myhass.selectedLanguage || this.myhass.language;
-    const translations = this.myhass.resources[lang];
-    if (translations && translations[label]) return translations[label];
+    // HA 2026.5+: hass.resources removed, use hass.localize() instead
+    if (this.myhass.localize) {
+      const localized = this.myhass.localize(label);
+      if (localized && localized !== label) return localized;
+    } else {
+      // Fallback for older HA versions
+      const lang = this.myhass.selectedLanguage || this.myhass.language;
+      const translations = this.myhass.resources[lang];
+      if (translations && translations[label]) return translations[label];
+    }
 
     if (default_label) return default_label;
 
